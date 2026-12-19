@@ -1,0 +1,217 @@
+"use client";
+
+import { Canvas, useThree } from "@react-three/fiber";
+import React, { useEffect, useMemo } from "react";
+import * as THREE from "three";
+import { AuditoriumArchitecture } from "@/components/auditorium-3d/auditorium-architecture";
+import { createSeatSharedResources } from "@/components/auditorium-3d/auditorium-geometries";
+import { CameraRig } from "@/components/auditorium-3d/camera-rig";
+import { CinemaScreenMesh } from "@/components/auditorium-3d/cinema-screen-mesh";
+import { CinemaSeatMesh } from "@/components/auditorium-3d/cinema-seat-mesh";
+import {
+  useIsMobileDevice,
+  usePrefersReducedMotion,
+} from "@/lib/use-client-capabilities";
+import type {
+  AuditoriumConfig,
+  CameraPreset,
+  Movie,
+  ScreenPreviewMode,
+  SeatRuntimeState,
+} from "@/types/cinema";
+
+interface AuditoriumSceneProps {
+  config: AuditoriumConfig;
+  seats: SeatRuntimeState[];
+  movie: Movie;
+  selectedSeatIds: string[];
+  hoveredSeatId: string | null;
+  activePreviewSeatId: string | null;
+  cameraPreset: CameraPreset;
+  cameraResetNonce: number;
+  screenPreviewMode: ScreenPreviewMode;
+  accentHex: string;
+  goldHex: string;
+  onHoverSeat: (seatId: string | null) => void;
+  onSelectSeat: (seatId: string) => void;
+}
+
+function ProjectionBeam({ config }: { config: AuditoriumConfig }) {
+  const beamLength = config.length - 3.6;
+  const boothY = config.ceilingHeight - 2.1;
+  const boothZ = config.screenZ + config.length - 1.3;
+  const targetY = config.screenCenterY;
+  const targetZ = config.screenZ + 0.5;
+
+  const midY = (boothY + targetY) / 2;
+  const midZ = (boothZ + targetZ) / 2;
+  const pitch = Math.atan2(boothY - targetY, boothZ - targetZ);
+
+  return (
+    <mesh position={[0, midY, midZ]} rotation={[Math.PI / 2 - pitch, 0, 0]}>
+      <coneGeometry args={[config.screenWidth * 0.42, beamLength, 24, 1, true]} />
+      <meshBasicMaterial
+        color="#E6F0FF"
+        transparent
+        opacity={0.025}
+        side={THREE.DoubleSide}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </mesh>
+  );
+}
+
+function SceneInvalidator({
+  deps,
+}: {
+  deps: readonly unknown[];
+}) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    invalidate();
+  }, [invalidate, deps]);
+  return null;
+}
+
+export default function AuditoriumScene({
+  config,
+  seats,
+  movie,
+  selectedSeatIds,
+  hoveredSeatId,
+  activePreviewSeatId,
+  cameraPreset,
+  cameraResetNonce,
+  screenPreviewMode,
+  accentHex,
+  goldHex,
+  onHoverSeat,
+  onSelectSeat,
+}: AuditoriumSceneProps) {
+  const isMobile = useIsMobileDevice();
+  const reducedMotion = usePrefersReducedMotion();
+
+  const resources = useMemo(
+    () => createSeatSharedResources(accentHex, goldHex),
+    [accentHex, goldHex],
+  );
+
+  useEffect(() => {
+    return () => {
+      resources.dispose();
+    };
+  }, [resources]);
+
+  const selectedSet = useMemo(() => new Set(selectedSeatIds), [selectedSeatIds]);
+
+  const activePreviewSeat = useMemo(
+    () =>
+      activePreviewSeatId
+        ? seats.find((s) => s.id === activePreviewSeatId) ?? null
+        : null,
+    [seats, activePreviewSeatId],
+  );
+
+  const invalidationDeps = useMemo(
+    () => [
+      config,
+      seats,
+      movie.id,
+      selectedSeatIds,
+      hoveredSeatId,
+      activePreviewSeatId,
+      cameraPreset,
+      screenPreviewMode,
+      accentHex,
+      goldHex,
+    ],
+    [
+      config,
+      seats,
+      movie.id,
+      selectedSeatIds,
+      hoveredSeatId,
+      activePreviewSeatId,
+      cameraPreset,
+      screenPreviewMode,
+      accentHex,
+      goldHex,
+    ],
+  );
+
+  return (
+    <Canvas
+      shadows={!isMobile}
+      frameloop="demand"
+      dpr={isMobile ? [1, 1.25] : [1, 1.75]}
+      camera={{ position: [7.8, 5.4, 8.6], fov: 46, near: 0.1, far: 80 }}
+      gl={{
+        antialias: !isMobile,
+        preserveDrawingBuffer: true,
+        powerPreference: "high-performance",
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.08,
+      }}
+      onPointerMissed={() => onHoverSeat(null)}
+    >
+      <SceneInvalidator deps={invalidationDeps} />
+      <color attach="background" args={["#07070A"]} />
+      <fog attach="fog" args={["#07070A", 18, 38]} />
+
+      {/* Budgeted cinematic lighting */}
+      <ambientLight intensity={0.48} color="#B8B8CE" />
+      <hemisphereLight args={["#C4CCE0", "#2A181B", 0.52]} />
+      <directionalLight
+        position={[3, 10, 6]}
+        intensity={0.95}
+        color="#FFE7C4"
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+        shadow-camera-near={1}
+        shadow-camera-far={30}
+        shadow-camera-left={-11}
+        shadow-camera-right={11}
+        shadow-camera-top={11}
+        shadow-camera-bottom={-11}
+      />
+      {/* Warm architectural fill from left & right walls */}
+      <pointLight position={[-8.4, 4.4, -1]} color="#F2A84B" intensity={12} distance={18} decay={1.8} />
+      <pointLight position={[8.4, 4.4, -1]} color="#F2A84B" intensity={12} distance={18} decay={1.8} />
+      <pointLight position={[0, 6.8, 5.5]} color="#C81E2B" intensity={5} distance={16} decay={2} />
+
+      <AuditoriumArchitecture config={config} accentHex={accentHex} />
+      <CinemaScreenMesh
+        config={config}
+        movie={movie}
+        previewMode={screenPreviewMode}
+      />
+      <ProjectionBeam config={config} />
+
+      {/* Interactive 3D seats */}
+      <group>
+        {seats.map((seat) => (
+          <CinemaSeatMesh
+            key={seat.id}
+            seat={seat}
+            isSelected={selectedSet.has(seat.id)}
+            isHovered={hoveredSeatId === seat.id}
+            isActivePreview={activePreviewSeatId === seat.id}
+            resources={resources}
+            onHover={onHoverSeat}
+            onSelect={onSelectSeat}
+          />
+        ))}
+      </group>
+
+      <CameraRig
+        config={config}
+        preset={cameraPreset}
+        activeSeat={activePreviewSeat}
+        resetNonce={cameraResetNonce}
+        reducedMotion={reducedMotion}
+      />
+    </Canvas>
+  );
+}

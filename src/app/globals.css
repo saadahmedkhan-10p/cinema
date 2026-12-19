@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #08080b;
+  --foreground: #f4f4f6;
+  --surface: #111116;
+  --accent-crimson: #c81e2b;
+  --accent-gold: #d4af37;
 }
 
 @theme inline {
@@ -10,17 +13,54 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-editorial: var(--font-editorial);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: #08080b;
+  color: #f4f4f6;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #08080b;
+  color: #f4f4f6;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial), Georgia, serif;
+}
+
+/* Subtle luxury scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #09090c;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #cineview-printable-ticket,
+  #cineview-printable-ticket * {
+    visibility: visible;
+  }
+  #cineview-printable-ticket {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #0c0c10 !important;
+    color: #ffffff !important;
+  }
 }
