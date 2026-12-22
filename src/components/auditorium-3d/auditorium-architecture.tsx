@@ -93,17 +93,17 @@ export function AuditoriumArchitecture({
       </mesh>
 
       {/* Stage / screen apron + center acoustic sub grille */}
-      <mesh position={[0, 0.18, config.screenZ + 0.85]} receiveShadow>
-        <boxGeometry args={[config.screenWidth + 1.8, 0.36, 1.5]} />
+      <mesh position={[0, 0.36, config.screenZ + 0.85]} receiveShadow>
+        <boxGeometry args={[config.screenWidth + 1.8, 0.72, 1.5]} />
         <meshStandardMaterial color="#121116" roughness={0.85} />
       </mesh>
-      <mesh position={[0, 0.19, config.screenZ + 1.61]}>
-        <boxGeometry args={[config.screenWidth * 0.65, 0.24, 0.04]} />
+      <mesh position={[0, 0.38, config.screenZ + 1.61]}>
+        <boxGeometry args={[config.screenWidth * 0.65, 0.42, 0.04]} />
         <meshStandardMaterial color="#08080A" roughness={0.95} />
       </mesh>
       {/* Warm stage edge accent strip */}
-      <mesh position={[0, 0.365, config.screenZ + 1.58]}>
-        <boxGeometry args={[config.screenWidth + 1.2, 0.025, 0.04]} />
+      <mesh position={[0, 0.73, config.screenZ + 1.58]}>
+        <boxGeometry args={[config.screenWidth + 1.2, 0.028, 0.04]} />
         <meshStandardMaterial
           color="#D4AF37"
           emissive="#D4AF37"
@@ -271,11 +271,11 @@ export function AuditoriumArchitecture({
       {sconceZPositions.map((zPos, i) => (
         <React.Fragment key={`wall-bay-${i}`}>
           {/* Left baffle & warm sconce */}
-          <mesh position={[-config.width / 2 + 0.24, 3.6, zPos]}>
-            <boxGeometry args={[0.14, 6.2, 1.4]} />
+          <mesh position={[-config.width / 2 + 0.24, 4.1, zPos]}>
+            <boxGeometry args={[0.14, 7.2, 1.4]} />
             <meshStandardMaterial color="#161215" roughness={0.82} />
           </mesh>
-          <mesh position={[-config.width / 2 + 0.34, 4.1, zPos]}>
+          <mesh position={[-config.width / 2 + 0.34, 4.6, zPos]}>
             <boxGeometry args={[0.07, 0.72, 0.12]} />
             <meshStandardMaterial
               color="#FFD79A"
@@ -285,11 +285,11 @@ export function AuditoriumArchitecture({
           </mesh>
 
           {/* Right baffle & warm sconce */}
-          <mesh position={[config.width / 2 - 0.24, 3.6, zPos]}>
-            <boxGeometry args={[0.14, 6.2, 1.4]} />
+          <mesh position={[config.width / 2 - 0.24, 4.1, zPos]}>
+            <boxGeometry args={[0.14, 7.2, 1.4]} />
             <meshStandardMaterial color="#161215" roughness={0.82} />
           </mesh>
-          <mesh position={[config.width / 2 - 0.34, 4.1, zPos]}>
+          <mesh position={[config.width / 2 - 0.34, 4.6, zPos]}>
             <boxGeometry args={[0.07, 0.72, 0.12]} />
             <meshStandardMaterial
               color="#FFD79A"

@@ -82,14 +82,14 @@ export const CinemaSeatMesh = React.memo(function CinemaSeatMesh({
       <mesh
         geometry={resources.pedestalGeo}
         material={resources.matFrameDark}
-        position={[0, 0.14, 0]}
+        position={[0, 0.13, 0]}
       />
 
       {/* Sculpted seat cushion */}
       <mesh
         geometry={resources.cushionGeo}
         material={bodyMaterial}
-        position={[0, 0.34, -0.04]}
+        position={[0, 0.31, -0.04]}
         castShadow
         receiveShadow
       />
@@ -98,7 +98,7 @@ export const CinemaSeatMesh = React.memo(function CinemaSeatMesh({
       <mesh
         geometry={resources.backrestGeo}
         material={bodyMaterial}
-        position={[0, 0.68, 0.21]}
+        position={[0, 0.59, 0.21]}
         rotation={[-0.18, 0, 0]}
         castShadow
         receiveShadow
@@ -108,7 +108,7 @@ export const CinemaSeatMesh = React.memo(function CinemaSeatMesh({
       <mesh
         geometry={resources.headrestGeo}
         material={bodyMaterial}
-        position={[0, 1.03, 0.27]}
+        position={[0, 0.89, 0.265]}
         rotation={[-0.12, 0, 0]}
       />
 
@@ -117,7 +117,7 @@ export const CinemaSeatMesh = React.memo(function CinemaSeatMesh({
         <mesh
           geometry={resources.vipTrimGeo}
           material={resources.matBrassTrim}
-          position={[0, 0.91, 0.24]}
+          position={[0, 0.79, 0.24]}
           rotation={[-0.12, 0, 0]}
         />
       )}
@@ -127,7 +127,7 @@ export const CinemaSeatMesh = React.memo(function CinemaSeatMesh({
         <mesh
           geometry={resources.vipFootrestGeo}
           material={bodyMaterial}
-          position={[0, 0.24, -0.34]}
+          position={[0, 0.22, -0.34]}
           rotation={[0.25, 0, 0]}
         />
       )}
@@ -136,17 +136,17 @@ export const CinemaSeatMesh = React.memo(function CinemaSeatMesh({
       <mesh
         geometry={resources.armrestGeo}
         material={resources.matFrameDark}
-        position={[-0.31, 0.49, 0.0]}
+        position={[-0.31, 0.45, 0.0]}
       />
       <mesh
         geometry={resources.armrestGeo}
         material={resources.matFrameDark}
-        position={[0.31, 0.49, 0.0]}
+        position={[0.31, 0.45, 0.0]}
       />
       <mesh
         geometry={resources.cupholderGeo}
         material={isVip || isSelected ? resources.matBrassTrim : resources.matFrameDark}
-        position={[0.31, 0.535, -0.18]}
+        position={[0.31, 0.495, -0.18]}
       />
 
       {/* Top availability / selection crest indicator */}
@@ -154,7 +154,7 @@ export const CinemaSeatMesh = React.memo(function CinemaSeatMesh({
         <mesh
           geometry={resources.indicatorStripGeo}
           material={indicatorMaterial}
-          position={[0, 1.15, 0.275]}
+          position={[0, 0.99, 0.27]}
           rotation={[-0.12, 0, 0]}
         />
       )}

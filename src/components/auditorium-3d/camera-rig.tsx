@@ -71,51 +71,73 @@ export function CameraRig({
   reducedMotion = false,
 }: CameraRigProps) {
   const invalidate = useThree((s) => s.invalidate);
+  const size = useThree((s) => s.size);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
-  const desiredPosition = useRef(new THREE.Vector3(7.8, 5.4, 8.6));
+  const desiredPosition = useRef(new THREE.Vector3(8.0, 6.4, 9.4));
   const desiredTarget = useRef(
-    new THREE.Vector3(0, config.screenCenterY * 0.65, -2.5),
+    new THREE.Vector3(0, config.screenCenterY * 0.65, -2.2),
   );
-  const desiredFov = useRef(46);
+  const desiredFov = useRef(48);
   const isTransitioning = useRef(true);
 
   useEffect(() => {
     const screenTargetY = config.screenCenterY;
     const screenTargetZ = config.screenZ;
+    const aspect = Math.max(0.75, size.width / Math.max(1, size.height));
 
     if (preset === "seat" && activeSeat) {
       const [ex, ey, ez] = activeSeat.eyePosition;
       const eyeVec = new THREE.Vector3(ex, ey, ez);
-      const screenCenter = new THREE.Vector3(0, screenTargetY - 0.1, screenTargetZ);
+
+      // Frame the full screen height (+ bottom stage/masking margin) without clipping
+      const dz = Math.max(2.0, ez - screenTargetZ);
+      const bottomEdgeY = screenTargetY - config.screenHeight / 2 - 0.55;
+      const topEdgeY = screenTargetY + config.screenHeight / 2 + 0.45;
+      const bottomAngle = Math.atan2(bottomEdgeY - ey, dz);
+      const topAngle = Math.atan2(topEdgeY - ey, dz);
+      const midAngle = (bottomAngle + topAngle) / 2;
+      const aimY = ey + Math.tan(midAngle) * dz;
+
+      const vertSpanDeg = ((topAngle - bottomAngle) * 180) / Math.PI;
+      // Ensure comfortable breathing room vertically and horizontally across desktop & mobile
+      const horizSpanRad = (activeSeat.screenFovDeg * Math.PI) / 180;
+      const neededVertForHorizDeg =
+        ((2 * Math.atan(Math.tan(horizSpanRad / 2) / aspect)) * 180) / Math.PI;
+      const computedFov = Math.min(
+        74,
+        Math.max(60, vertSpanDeg + 14, neededVertForHorizDeg + 10),
+      );
+
+      const screenCenter = new THREE.Vector3(0, aimY, screenTargetZ);
       const dirToScreen = screenCenter.clone().sub(eyeVec).normalize();
 
       desiredPosition.current.copy(eyeVec);
       desiredTarget.current
         .copy(eyeVec)
         .addScaledVector(dirToScreen, HEAD_PIVOT_DISTANCE);
-      desiredFov.current = 58;
+      desiredFov.current = computedFov;
     } else if (preset === "front") {
-      desiredPosition.current.set(0, 1.85, -2.4);
+      desiredPosition.current.set(0, 2.1, -2.0);
       desiredTarget.current.set(0, screenTargetY, screenTargetZ);
-      desiredFov.current = 48;
+      desiredFov.current = 54;
     } else if (preset === "center") {
-      desiredPosition.current.set(0, 3.2, 2.2);
-      desiredTarget.current.set(0, screenTargetY - 0.2, screenTargetZ);
-      desiredFov.current = 48;
+      desiredPosition.current.set(0, 3.8, 2.4);
+      desiredTarget.current.set(0, screenTargetY - 0.1, screenTargetZ);
+      desiredFov.current = 52;
     } else if (preset === "rear") {
-      desiredPosition.current.set(0, 5.2, 7.6);
-      desiredTarget.current.set(0, screenTargetY - 0.4, screenTargetZ + 1.5);
-      desiredFov.current = 46;
+      desiredPosition.current.set(0, 5.8, 8.6);
+      desiredTarget.current.set(0, screenTargetY - 0.25, screenTargetZ + 1.5);
+      desiredFov.current = 50;
     } else {
-      desiredPosition.current.set(7.8, 5.4, 8.6);
-      desiredTarget.current.set(0, 2.2, -2.8);
-      desiredFov.current = 46;
+      desiredPosition.current.set(8.0, 6.4, 9.4);
+      desiredTarget.current.set(0, 3.0, -2.2);
+      desiredFov.current = 48;
     }
 
     isTransitioning.current = true;
     invalidate();
-  }, [preset, activeSeat, config, resetNonce, invalidate]);
+  }, [preset, activeSeat, config, resetNonce, size.width, size.height, invalidate]);
 
   useFrame((state, delta) => {
     if (!isTransitioning.current || !controlsRef.current) return;

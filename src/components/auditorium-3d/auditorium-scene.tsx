@@ -145,7 +145,7 @@ export default function AuditoriumScene({
       shadows={!isMobile}
       frameloop="demand"
       dpr={isMobile ? [1, 1.25] : [1, 1.75]}
-      camera={{ position: [7.8, 5.4, 8.6], fov: 46, near: 0.1, far: 80 }}
+      camera={{ position: [8.0, 6.4, 9.4], fov: 48, near: 0.1, far: 80 }}
       gl={{
         antialias: !isMobile,
         preserveDrawingBuffer: true,

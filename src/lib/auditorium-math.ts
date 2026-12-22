@@ -6,8 +6,8 @@ import type {
   Screening,
 } from "@/types/cinema";
 
-const SEATED_EYE_HEIGHT_METERS = 1.08;
-const SEATED_EYE_FORWARD_OFFSET = -0.04;
+const SEATED_EYE_HEIGHT_METERS = 1.16;
+const SEATED_EYE_FORWARD_OFFSET = -0.05;
 
 /**
  * Computes world-space X coordinate for a seat column, accounting for symmetrical aisles.

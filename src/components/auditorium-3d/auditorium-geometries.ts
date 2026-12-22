@@ -77,15 +77,15 @@ export function createSeatSharedResources(
   accentHex = "#C81E2B",
   goldHex = "#D4AF37",
 ): SeatSharedResources {
-  const cushionGeo = createRoundedUpholsteryGeo(0.56, 0.14, 0.52, 0.05, 0.02);
-  const backrestGeo = createRoundedUpholsteryGeo(0.54, 0.62, 0.13, 0.06, 0.022);
-  const headrestGeo = createRoundedUpholsteryGeo(0.46, 0.22, 0.14, 0.05, 0.02);
-  const armrestGeo = createRoundedUpholsteryGeo(0.085, 0.085, 0.48, 0.02, 0.014);
+  const cushionGeo = createRoundedUpholsteryGeo(0.56, 0.13, 0.52, 0.05, 0.02);
+  const backrestGeo = createRoundedUpholsteryGeo(0.54, 0.5, 0.13, 0.06, 0.022);
+  const headrestGeo = createRoundedUpholsteryGeo(0.46, 0.18, 0.14, 0.05, 0.02);
+  const armrestGeo = createRoundedUpholsteryGeo(0.085, 0.08, 0.48, 0.02, 0.014);
   const cupholderGeo = new THREE.CylinderGeometry(0.036, 0.032, 0.02, 12);
-  const pedestalGeo = new THREE.CylinderGeometry(0.085, 0.135, 0.28, 12);
-  const indicatorStripGeo = new THREE.BoxGeometry(0.32, 0.028, 0.032);
+  const pedestalGeo = new THREE.CylinderGeometry(0.085, 0.135, 0.26, 12);
+  const indicatorStripGeo = new THREE.BoxGeometry(0.32, 0.024, 0.03);
   const vipFootrestGeo = createRoundedUpholsteryGeo(0.54, 0.08, 0.24, 0.03, 0.014);
-  const vipTrimGeo = new THREE.BoxGeometry(0.48, 0.024, 0.145);
+  const vipTrimGeo = new THREE.BoxGeometry(0.48, 0.022, 0.145);
 
   const matStandardAvailable = new THREE.MeshStandardMaterial({
     color: "#363744",
