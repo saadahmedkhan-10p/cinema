@@ -97,6 +97,7 @@ export interface Movie {
   director: string;
   synopsis: string;
   posterUrl: string;
+  trailerVideoUrl?: string;
   accentColor: string;
   formats: string[];
 }

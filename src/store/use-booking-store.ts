@@ -22,6 +22,7 @@ interface BookingState {
   cameraPreset: CameraPreset;
   cameraResetNonce: number;
   screenPreviewMode: ScreenPreviewMode;
+  isScreenVideoPlaying: boolean;
   viewMode: AuditoriumRenderMode;
   appliedPromoCode: string | null;
   promoDiscountPercent: number;
@@ -44,6 +45,8 @@ interface BookingState {
   setCameraPreset: (preset: CameraPreset) => void;
   triggerCameraReset: () => void;
   setScreenPreviewMode: (mode: ScreenPreviewMode) => void;
+  setScreenVideoPlaying: (playing: boolean) => void;
+  toggleScreenVideoPlaying: () => void;
   setViewMode: (mode: AuditoriumRenderMode) => void;
   applyPromoCode: (rawCode: string) => { ok: boolean; message: string };
   clearPromoCode: () => void;
@@ -64,6 +67,7 @@ export const useBookingStore = create<BookingState>((set, get) => ({
   cameraPreset: "overview",
   cameraResetNonce: 0,
   screenPreviewMode: "trailer",
+  isScreenVideoPlaying: true,
   viewMode: "3d",
   appliedPromoCode: null,
   promoDiscountPercent: 0,
@@ -140,6 +144,7 @@ export const useBookingStore = create<BookingState>((set, get) => ({
       selectedSeatIds: capped,
       activePreviewSeatId: seatId,
       cameraPreset: "seat",
+      isScreenVideoPlaying: true,
     });
   },
 
@@ -171,6 +176,7 @@ export const useBookingStore = create<BookingState>((set, get) => ({
     set({
       activePreviewSeatId: seatId,
       cameraPreset: "seat",
+      isScreenVideoPlaying: true,
     }),
 
   stepSeatPreview: (direction) => {
@@ -214,6 +220,11 @@ export const useBookingStore = create<BookingState>((set, get) => ({
     })),
 
   setScreenPreviewMode: (mode) => set({ screenPreviewMode: mode }),
+
+  setScreenVideoPlaying: (playing) => set({ isScreenVideoPlaying: playing }),
+
+  toggleScreenVideoPlaying: () =>
+    set((state) => ({ isScreenVideoPlaying: !state.isScreenVideoPlaying })),
 
   setViewMode: (mode) => set({ viewMode: mode }),
 

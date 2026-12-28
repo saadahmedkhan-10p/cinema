@@ -7,6 +7,8 @@ import {
   Eye,
   Grid,
   Monitor,
+  Pause,
+  Play,
   RotateCcw,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -20,8 +22,10 @@ interface SeatPreviewViewportControlsProps {
   activeSeat: SeatRuntimeState | null;
   selectedSeats: SeatRuntimeState[];
   screenPreviewMode: ScreenPreviewMode;
+  isScreenVideoPlaying: boolean;
   onStepSeat: (dir: "prev" | "next") => void;
   onToggleScreenMode: (mode: ScreenPreviewMode) => void;
+  onToggleVideoPlaying: () => void;
   onReturnToOverview: () => void;
 }
 
@@ -33,8 +37,10 @@ export function SeatPreviewViewportControls({
   activeSeat,
   selectedSeats,
   screenPreviewMode,
+  isScreenVideoPlaying,
   onStepSeat,
   onToggleScreenMode,
+  onToggleVideoPlaying,
   onReturnToOverview,
 }: SeatPreviewViewportControlsProps) {
   return (
@@ -70,6 +76,31 @@ export function SeatPreviewViewportControls({
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
+          )}
+
+          {screenPreviewMode === "trailer" && (
+            <button
+              type="button"
+              onClick={onToggleVideoPlaying}
+              aria-label={isScreenVideoPlaying ? "Pause screen video" : "Play screen video"}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-md transition cursor-pointer ${
+                isScreenVideoPlaying
+                  ? "border-[#C81E2B]/50 bg-[#C81E2B]/25 text-white hover:bg-[#C81E2B]/40"
+                  : "border-white/15 bg-black/70 text-zinc-300 hover:text-white"
+              }`}
+            >
+              {isScreenVideoPlaying ? (
+                <>
+                  <Pause className="h-3 w-3" />
+                  <span>Pause</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-3 w-3" />
+                  <span>Play</span>
+                </>
+              )}
+            </button>
           )}
 
           <div className="inline-flex rounded-full border border-white/12 bg-black/70 p-0.5 backdrop-blur-md">

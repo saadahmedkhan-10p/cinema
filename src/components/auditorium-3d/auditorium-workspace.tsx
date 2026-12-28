@@ -89,6 +89,7 @@ export function AuditoriumWorkspace({
     cameraPreset,
     cameraResetNonce,
     screenPreviewMode,
+    isScreenVideoPlaying,
     viewMode,
     appliedPromoCode,
     promoDiscountPercent,
@@ -102,6 +103,7 @@ export function AuditoriumWorkspace({
     setCameraPreset,
     triggerCameraReset,
     setScreenPreviewMode,
+    toggleScreenVideoPlaying,
     setViewMode,
     applyPromoCode,
     clearPromoCode,
@@ -353,6 +355,7 @@ export function AuditoriumWorkspace({
                       cameraPreset={cameraPreset}
                       cameraResetNonce={cameraResetNonce}
                       screenPreviewMode={screenPreviewMode}
+                      isScreenVideoPlaying={isScreenVideoPlaying}
                       accentHex={chain.accentHex}
                       goldHex={chain.goldHex}
                       onHoverSeat={setHoveredSeatId}
@@ -421,8 +424,10 @@ export function AuditoriumWorkspace({
                   activeSeat={activePreviewSeat}
                   selectedSeats={selectedSeats}
                   screenPreviewMode={screenPreviewMode}
+                  isScreenVideoPlaying={isScreenVideoPlaying}
                   onStepSeat={stepSeatPreview}
                   onToggleScreenMode={setScreenPreviewMode}
+                  onToggleVideoPlaying={toggleScreenVideoPlaying}
                   onReturnToOverview={returnToOverview}
                 />
               )}

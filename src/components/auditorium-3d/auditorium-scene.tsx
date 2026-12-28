@@ -30,13 +30,22 @@ interface AuditoriumSceneProps {
   cameraPreset: CameraPreset;
   cameraResetNonce: number;
   screenPreviewMode: ScreenPreviewMode;
+  isScreenVideoPlaying: boolean;
   accentHex: string;
   goldHex: string;
   onHoverSeat: (seatId: string | null) => void;
   onSelectSeat: (seatId: string) => void;
 }
 
-function ProjectionBeam({ config }: { config: AuditoriumConfig }) {
+function ProjectionBeam({
+  config,
+  isSeatView,
+  isPlaying,
+}: {
+  config: AuditoriumConfig;
+  isSeatView: boolean;
+  isPlaying: boolean;
+}) {
   const beamLength = config.length - 3.6;
   const boothY = config.ceilingHeight - 2.1;
   const boothZ = config.screenZ + config.length - 1.3;
@@ -53,7 +62,7 @@ function ProjectionBeam({ config }: { config: AuditoriumConfig }) {
       <meshBasicMaterial
         color="#E6F0FF"
         transparent
-        opacity={0.025}
+        opacity={isSeatView && isPlaying ? 0.042 : 0.025}
         side={THREE.DoubleSide}
         depthWrite={false}
         blending={THREE.AdditiveBlending}
@@ -84,6 +93,7 @@ export default function AuditoriumScene({
   cameraPreset,
   cameraResetNonce,
   screenPreviewMode,
+  isScreenVideoPlaying,
   accentHex,
   goldHex,
   onHoverSeat,
@@ -123,6 +133,7 @@ export default function AuditoriumScene({
       activePreviewSeatId,
       cameraPreset,
       screenPreviewMode,
+      isScreenVideoPlaying,
       accentHex,
       goldHex,
     ],
@@ -135,6 +146,7 @@ export default function AuditoriumScene({
       activePreviewSeatId,
       cameraPreset,
       screenPreviewMode,
+      isScreenVideoPlaying,
       accentHex,
       goldHex,
     ],
@@ -186,8 +198,14 @@ export default function AuditoriumScene({
         config={config}
         movie={movie}
         previewMode={screenPreviewMode}
+        isPlaying={isScreenVideoPlaying && !reducedMotion}
+        isSeatView={cameraPreset === "seat"}
       />
-      <ProjectionBeam config={config} />
+      <ProjectionBeam
+        config={config}
+        isSeatView={cameraPreset === "seat"}
+        isPlaying={isScreenVideoPlaying && screenPreviewMode === "trailer"}
+      />
 
       {/* Interactive 3D seats */}
       <group>
