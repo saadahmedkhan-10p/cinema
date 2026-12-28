@@ -10,6 +10,7 @@ interface CinemaSeatMeshProps {
   isSelected: boolean;
   isHovered: boolean;
   isActivePreview: boolean;
+  isMovieMode?: boolean;
   resources: SeatSharedResources;
   onHover: (seatId: string | null) => void;
   onSelect: (seatId: string) => void;
@@ -20,6 +21,7 @@ export const CinemaSeatMesh = React.memo(function CinemaSeatMesh({
   isSelected,
   isHovered,
   isActivePreview,
+  isMovieMode = false,
   resources,
   onHover,
   onSelect,
@@ -149,14 +151,46 @@ export const CinemaSeatMesh = React.memo(function CinemaSeatMesh({
         position={[0.31, 0.495, -0.18]}
       />
 
-      {/* Top availability / selection crest indicator */}
-      {seat.status !== "unavailable" && (
+      {/* Top availability / selection crest indicator (hidden in dark movie mode) */}
+      {seat.status !== "unavailable" && !isMovieMode && (
         <mesh
           geometry={resources.indicatorStripGeo}
           material={indicatorMaterial}
           position={[0, 0.99, 0.27]}
           rotation={[-0.12, 0, 0]}
         />
+      )}
+
+      {/* Seated viewer silhouette on occupied seats for realistic POV depth */}
+      {seat.status === "occupied" && !isActivePreview && (
+        <group
+          position={[
+            0,
+            0.08 + ((seat.rowIndex * 7 + seat.colIndex * 13) % 5 - 2) * 0.016,
+            0.03,
+          ]}
+          rotation={[0, ((seat.colIndex % 3) - 1) * 0.07, 0]}
+        >
+          <mesh
+            geometry={resources.viewerTorsoGeo}
+            material={resources.matViewerSilhouette}
+            position={[0, 0.62, 0.04]}
+            rotation={[-0.1, 0, 0]}
+            castShadow
+          />
+          <mesh
+            geometry={resources.viewerNeckGeo}
+            material={resources.matViewerSilhouette}
+            position={[0, 0.87, 0.03]}
+          />
+          <mesh
+            geometry={resources.viewerHeadGeo}
+            material={resources.matViewerSilhouette}
+            position={[0, 1.03, 0.025]}
+            scale={[0.92, 1.08, 0.98]}
+            castShadow
+          />
+        </group>
       )}
     </group>
   );

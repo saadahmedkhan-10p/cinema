@@ -62,7 +62,7 @@ function ProjectionBeam({
       <meshBasicMaterial
         color="#E6F0FF"
         transparent
-        opacity={isSeatView && isPlaying ? 0.042 : 0.025}
+        opacity={isSeatView && isPlaying ? 0.018 : 0.014}
         side={THREE.DoubleSide}
         depthWrite={false}
         blending={THREE.AdditiveBlending}
@@ -152,6 +152,11 @@ export default function AuditoriumScene({
     ],
   );
 
+  const isMovieMode =
+    cameraPreset === "seat" &&
+    screenPreviewMode === "trailer" &&
+    isScreenVideoPlaying;
+
   return (
     <Canvas
       shadows={!isMobile}
@@ -171,12 +176,12 @@ export default function AuditoriumScene({
       <color attach="background" args={["#07070A"]} />
       <fog attach="fog" args={["#07070A", 18, 38]} />
 
-      {/* Budgeted cinematic lighting */}
-      <ambientLight intensity={0.48} color="#B8B8CE" />
-      <hemisphereLight args={["#C4CCE0", "#2A181B", 0.52]} />
+      {/* Budgeted cinematic lighting (dims automatically in seat movie mode) */}
+      <ambientLight intensity={isMovieMode ? 0.16 : 0.48} color="#B8B8CE" />
+      <hemisphereLight args={["#C4CCE0", "#2A181B", isMovieMode ? 0.18 : 0.52]} />
       <directionalLight
         position={[3, 10, 6]}
-        intensity={0.95}
+        intensity={isMovieMode ? 0.24 : 0.95}
         color="#FFE7C4"
         castShadow
         shadow-mapSize-width={1024}
@@ -189,11 +194,11 @@ export default function AuditoriumScene({
         shadow-camera-bottom={-11}
       />
       {/* Warm architectural fill from left & right walls */}
-      <pointLight position={[-8.4, 4.4, -1]} color="#F2A84B" intensity={12} distance={18} decay={1.8} />
-      <pointLight position={[8.4, 4.4, -1]} color="#F2A84B" intensity={12} distance={18} decay={1.8} />
-      <pointLight position={[0, 6.8, 5.5]} color="#C81E2B" intensity={5} distance={16} decay={2} />
+      <pointLight position={[-8.4, 4.4, -1]} color="#F2A84B" intensity={isMovieMode ? 3.2 : 12} distance={18} decay={1.8} />
+      <pointLight position={[8.4, 4.4, -1]} color="#F2A84B" intensity={isMovieMode ? 3.2 : 12} distance={18} decay={1.8} />
+      <pointLight position={[0, 6.8, 5.5]} color="#C81E2B" intensity={isMovieMode ? 1.8 : 5} distance={16} decay={2} />
 
-      <AuditoriumArchitecture config={config} accentHex={accentHex} />
+      <AuditoriumArchitecture config={config} accentHex={accentHex} isMovieMode={isMovieMode} />
       <CinemaScreenMesh
         config={config}
         movie={movie}
@@ -216,6 +221,7 @@ export default function AuditoriumScene({
             isSelected={selectedSet.has(seat.id)}
             isHovered={hoveredSeatId === seat.id}
             isActivePreview={activePreviewSeatId === seat.id}
+            isMovieMode={isMovieMode}
             resources={resources}
             onHover={onHoverSeat}
             onSelect={onSelectSeat}

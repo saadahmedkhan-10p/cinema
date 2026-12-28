@@ -11,6 +11,9 @@ export interface SeatSharedResources {
   indicatorStripGeo: THREE.BufferGeometry;
   vipFootrestGeo: THREE.BufferGeometry;
   vipTrimGeo: THREE.BufferGeometry;
+  viewerTorsoGeo: THREE.BufferGeometry;
+  viewerHeadGeo: THREE.BufferGeometry;
+  viewerNeckGeo: THREE.BufferGeometry;
   // Materials
   matStandardAvailable: THREE.MeshStandardMaterial;
   matPremiumAvailable: THREE.MeshStandardMaterial;
@@ -20,6 +23,7 @@ export interface SeatSharedResources {
   matUnavailable: THREE.MeshStandardMaterial;
   matFrameDark: THREE.MeshStandardMaterial;
   matBrassTrim: THREE.MeshStandardMaterial;
+  matViewerSilhouette: THREE.MeshPhysicalMaterial;
   // Indicator materials
   indAvailable: THREE.MeshStandardMaterial;
   indPremium: THREE.MeshStandardMaterial;
@@ -86,6 +90,9 @@ export function createSeatSharedResources(
   const indicatorStripGeo = new THREE.BoxGeometry(0.32, 0.024, 0.03);
   const vipFootrestGeo = createRoundedUpholsteryGeo(0.54, 0.08, 0.24, 0.03, 0.014);
   const vipTrimGeo = new THREE.BoxGeometry(0.48, 0.022, 0.145);
+  const viewerTorsoGeo = createRoundedUpholsteryGeo(0.48, 0.44, 0.24, 0.1, 0.035);
+  const viewerHeadGeo = new THREE.SphereGeometry(0.128, 16, 14);
+  const viewerNeckGeo = new THREE.CylinderGeometry(0.055, 0.068, 0.1, 10);
 
   const matStandardAvailable = new THREE.MeshStandardMaterial({
     color: "#363744",
@@ -114,9 +121,9 @@ export function createSeatSharedResources(
   });
 
   const matOccupied = new THREE.MeshStandardMaterial({
-    color: "#1B1C22",
-    roughness: 0.92,
-    metalness: 0.04,
+    color: "#3B131A",
+    roughness: 0.85,
+    metalness: 0.05,
   });
 
   const matUnavailable = new THREE.MeshStandardMaterial({
@@ -137,6 +144,17 @@ export function createSeatSharedResources(
     color: goldHex,
     roughness: 0.28,
     metalness: 0.88,
+  });
+
+  const matViewerSilhouette = new THREE.MeshPhysicalMaterial({
+    color: "#2A2733",
+    roughness: 0.78,
+    metalness: 0.05,
+    sheen: 1.0,
+    sheenRoughness: 0.35,
+    sheenColor: new THREE.Color("#F5C48D"),
+    emissive: new THREE.Color("#2A1B18"),
+    emissiveIntensity: 0.22,
   });
 
   const indAvailable = new THREE.MeshStandardMaterial({
@@ -187,6 +205,9 @@ export function createSeatSharedResources(
     indicatorStripGeo,
     vipFootrestGeo,
     vipTrimGeo,
+    viewerTorsoGeo,
+    viewerHeadGeo,
+    viewerNeckGeo,
   ];
   const allMats = [
     matStandardAvailable,
@@ -197,6 +218,7 @@ export function createSeatSharedResources(
     matUnavailable,
     matFrameDark,
     matBrassTrim,
+    matViewerSilhouette,
     indAvailable,
     indPremium,
     indVip,
@@ -215,6 +237,9 @@ export function createSeatSharedResources(
     indicatorStripGeo,
     vipFootrestGeo,
     vipTrimGeo,
+    viewerTorsoGeo,
+    viewerHeadGeo,
+    viewerNeckGeo,
     matStandardAvailable,
     matPremiumAvailable,
     matVipAvailable,
@@ -223,6 +248,7 @@ export function createSeatSharedResources(
     matUnavailable,
     matFrameDark,
     matBrassTrim,
+    matViewerSilhouette,
     indAvailable,
     indPremium,
     indVip,

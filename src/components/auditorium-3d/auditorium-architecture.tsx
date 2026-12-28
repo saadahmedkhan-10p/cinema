@@ -8,6 +8,7 @@ import type { AuditoriumConfig } from "@/types/cinema";
 interface AuditoriumArchitectureProps {
   config: AuditoriumConfig;
   accentHex?: string;
+  isMovieMode?: boolean;
 }
 
 function createRowBadgeTexture(label: string, isVip: boolean): THREE.CanvasTexture | null {
@@ -36,9 +37,36 @@ function createRowBadgeTexture(label: string, isVip: boolean): THREE.CanvasTextu
   return tex;
 }
 
+function createExitSignTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 48;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#180406";
+  ctx.fillRect(0, 0, 128, 48);
+
+  ctx.strokeStyle = "#FF3344";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(3, 3, 122, 42);
+
+  ctx.fillStyle = "#FF4D5A";
+  ctx.font = "700 26px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("EXIT", 64, 25);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function AuditoriumArchitecture({
   config,
   accentHex = "#C81E2B",
+  isMovieMode = false,
 }: AuditoriumArchitectureProps) {
   const aislePositions = useMemo(() => {
     const firstRow = config.rows[0];
@@ -74,13 +102,17 @@ export function AuditoriumArchitecture({
     return map;
   }, [config.rows]);
 
+  const exitSignTexture = useMemo(() => createExitSignTexture(), []);
+
   useEffect(() => {
     return () => {
       rowBadgeTextures.forEach((tex) => tex.dispose());
+      exitSignTexture?.dispose();
     };
-  }, [rowBadgeTextures]);
+  }, [rowBadgeTextures, exitSignTexture]);
 
   const sconceZPositions = useMemo(() => [-6.5, -2.5, 1.5, 5.5], []);
+  const speakerZPositions = useMemo(() => [-5.0, -0.8, 3.4, 7.2], []);
   const totalRoomLength = config.length;
   const roomCenterZ = config.screenZ + totalRoomLength / 2 - 1.0;
 
@@ -261,44 +293,102 @@ export function AuditoriumArchitecture({
             <meshStandardMaterial
               color="#E6A145"
               emissive="#D99B38"
-              emissiveIntensity={0.45}
+              emissiveIntensity={isMovieMode ? 0.14 : 0.45}
             />
           </mesh>
         </React.Fragment>
       ))}
 
-      {/* Vertical acoustic timber baffles & warm wall sconces */}
+      {/* Vertical warm crimson acoustic baffles & wall sconces */}
       {sconceZPositions.map((zPos, i) => (
         <React.Fragment key={`wall-bay-${i}`}>
           {/* Left baffle & warm sconce */}
           <mesh position={[-config.width / 2 + 0.24, 4.1, zPos]}>
             <boxGeometry args={[0.14, 7.2, 1.4]} />
-            <meshStandardMaterial color="#161215" roughness={0.82} />
+            <meshStandardMaterial color="#341218" roughness={0.82} />
           </mesh>
           <mesh position={[-config.width / 2 + 0.34, 4.6, zPos]}>
             <boxGeometry args={[0.07, 0.72, 0.12]} />
             <meshStandardMaterial
               color="#FFD79A"
               emissive="#E6A145"
-              emissiveIntensity={1.8}
+              emissiveIntensity={isMovieMode ? 0.22 : 1.8}
             />
           </mesh>
 
           {/* Right baffle & warm sconce */}
           <mesh position={[config.width / 2 - 0.24, 4.1, zPos]}>
             <boxGeometry args={[0.14, 7.2, 1.4]} />
-            <meshStandardMaterial color="#161215" roughness={0.82} />
+            <meshStandardMaterial color="#341218" roughness={0.82} />
           </mesh>
           <mesh position={[config.width / 2 - 0.34, 4.6, zPos]}>
             <boxGeometry args={[0.07, 0.72, 0.12]} />
             <meshStandardMaterial
               color="#FFD79A"
               emissive="#E6A145"
-              emissiveIntensity={1.8}
+              emissiveIntensity={isMovieMode ? 0.22 : 1.8}
             />
           </mesh>
         </React.Fragment>
       ))}
+
+      {/* Wall-mounted cinema surround speakers */}
+      {speakerZPositions.map((zPos, i) => (
+        <React.Fragment key={`speaker-${i}`}>
+          <group
+            position={[-config.width / 2 + 0.42, 4.2, zPos]}
+            rotation={[0, 0, -0.24]}
+          >
+            <mesh>
+              <boxGeometry args={[0.28, 0.52, 0.38]} />
+              <meshStandardMaterial color="#181820" roughness={0.55} metalness={0.35} />
+            </mesh>
+            <mesh position={[0.145, 0, 0]}>
+              <boxGeometry args={[0.02, 0.42, 0.28]} />
+              <meshStandardMaterial color="#3B3D4A" roughness={0.45} metalness={0.5} />
+            </mesh>
+          </group>
+          <group
+            position={[config.width / 2 - 0.42, 4.2, zPos]}
+            rotation={[0, 0, 0.24]}
+          >
+            <mesh>
+              <boxGeometry args={[0.28, 0.52, 0.38]} />
+              <meshStandardMaterial color="#181820" roughness={0.55} metalness={0.35} />
+            </mesh>
+            <mesh position={[-0.145, 0, 0]}>
+              <boxGeometry args={[0.02, 0.42, 0.28]} />
+              <meshStandardMaterial color="#3B3D4A" roughness={0.45} metalness={0.5} />
+            </mesh>
+          </group>
+        </React.Fragment>
+      ))}
+
+      {/* Glowing red EXIT signs flanking the front screen wall */}
+      {[-(config.screenWidth / 2 + 1.05), config.screenWidth / 2 + 1.05].map(
+        (exitX, idx) => (
+          <group
+            key={`exit-sign-${idx}`}
+            position={[exitX, config.screenCenterY - 1.15, config.screenZ + 0.55]}
+          >
+            <mesh>
+              <boxGeometry args={[0.64, 0.25, 0.07]} />
+              <meshStandardMaterial color="#0A0A0D" roughness={0.5} />
+            </mesh>
+            {exitSignTexture && (
+              <mesh position={[0, 0, 0.04]}>
+                <planeGeometry args={[0.56, 0.2]} />
+                <meshStandardMaterial
+                  map={exitSignTexture}
+                  emissiveMap={exitSignTexture}
+                  emissive="#FF2A3A"
+                  emissiveIntensity={1.6}
+                />
+              </mesh>
+            )}
+          </group>
+        ),
+      )}
 
       {/* Velvet side curtain drapes framing the proscenium */}
       <mesh position={[-config.width / 2 + 1.0, config.screenCenterY, config.screenZ + 0.35]}>
