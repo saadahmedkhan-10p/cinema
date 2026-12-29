@@ -90,6 +90,7 @@ export function AuditoriumWorkspace({
     cameraResetNonce,
     screenPreviewMode,
     isScreenVideoPlaying,
+    isGazeLocked,
     viewMode,
     appliedPromoCode,
     promoDiscountPercent,
@@ -104,6 +105,7 @@ export function AuditoriumWorkspace({
     triggerCameraReset,
     setScreenPreviewMode,
     toggleScreenVideoPlaying,
+    toggleGazeLocked,
     setViewMode,
     applyPromoCode,
     clearPromoCode,
@@ -112,6 +114,8 @@ export function AuditoriumWorkspace({
 
   const [isSummaryCollapsed, setIsSummaryCollapsed] = useState(false);
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
+  const [quickRow, setQuickRow] = useState("F");
+  const [quickNum, setQuickNum] = useState(8);
   const webglSupported = useWebGLSupport();
   const effectiveViewMode = webglSupported ? viewMode : "2d";
 
@@ -184,6 +188,23 @@ export function AuditoriumWorkspace({
     }
   };
 
+  const handleSelectFrom2DMap = (seatId: string) => {
+    const alreadySelected = selectedSeatIds.includes(seatId);
+    toggleSeat(seatId);
+    if (!alreadySelected && webglSupported) {
+      setViewMode("3d");
+    }
+  };
+
+  const quickTargetSeatId = `${quickRow}-${quickNum.toString().padStart(2, "0")}`;
+  const quickTargetSeat = seats.find((s) => s.id === quickTargetSeatId);
+  const isQuickSeatAvailable = quickTargetSeat?.status === "available";
+
+  const handleQuickJumpToSeat = () => {
+    if (!quickTargetSeat || quickTargetSeat.status !== "available") return;
+    handlePreviewIn3D(quickTargetSeat.id);
+  };
+
   return (
     <section
       id="auditorium-experience"
@@ -241,32 +262,32 @@ export function AuditoriumWorkspace({
               </div>
             )}
 
-            {/* 3D / 2D Switcher */}
+            {/* Seat Map / 3D Hall Switcher */}
             <div className="inline-flex rounded-full border border-white/12 bg-white/[0.03] p-1">
+              <button
+                type="button"
+                onClick={() => setViewMode("2d")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  effectiveViewMode === "2d"
+                    ? "bg-[#C81E2B] text-white shadow"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                <Grid2X2 className="h-3.5 w-3.5" />
+                Seat Map
+              </button>
               <button
                 type="button"
                 disabled={!webglSupported}
                 onClick={() => setViewMode("3d")}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition cursor-pointer disabled:opacity-40 ${
                   effectiveViewMode === "3d"
-                    ? "bg-[#C81E2B] text-white shadow"
+                    ? "bg-white/15 text-white shadow"
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
                 <Box className="h-3.5 w-3.5" />
-                3D View
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("2d")}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  effectiveViewMode === "2d"
-                    ? "bg-white/15 text-white"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                <Grid2X2 className="h-3.5 w-3.5" />
-                2D Plan
+                3D Hall
               </button>
             </div>
 
@@ -298,7 +319,7 @@ export function AuditoriumWorkspace({
               isSummaryCollapsed ? "xl:col-span-12" : "xl:col-span-8 2xl:col-span-9"
             }
           >
-            {/* Seat Legend Strip */}
+            {/* Seat Legend & Direct Seat-Number Quick-Picker */}
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/8 bg-[#0E0E13] px-4 py-2.5 text-[11px] text-zinc-300">
               <div className="flex flex-wrap items-center gap-4">
                 <span className="inline-flex items-center gap-1.5">
@@ -321,17 +342,53 @@ export function AuditoriumWorkspace({
                   <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
                   Occupied
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-zinc-500">
-                  <span className="h-2.5 w-2.5 rounded-full bg-zinc-900 ring-1 ring-zinc-700" />
-                  Unavailable
-                </span>
               </div>
 
-              <span className="hidden sm:inline font-mono text-[10px] text-zinc-500">
-                {effectiveViewMode === "3d"
-                  ? "Drag to orbit · Scroll to zoom · Click seat to preview"
-                  : "Click or tap any available seat to select"}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+                  Jump to seat
+                </span>
+                <select
+                  aria-label="Select row"
+                  value={quickRow}
+                  onChange={(e) => setQuickRow(e.target.value)}
+                  className="rounded-lg border border-white/15 bg-[#15151C] px-2 py-1 font-mono text-xs text-white focus:border-[#D4AF37] focus:outline-none cursor-pointer"
+                >
+                  {auditorium.rows.map((r) => (
+                    <option key={r.rowLabel} value={r.rowLabel}>
+                      Row {r.rowLabel}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Select seat number"
+                  value={quickNum}
+                  onChange={(e) => setQuickNum(Number(e.target.value))}
+                  className="rounded-lg border border-white/15 bg-[#15151C] px-2 py-1 font-mono text-xs text-white focus:border-[#D4AF37] focus:outline-none cursor-pointer"
+                >
+                  {Array.from(
+                    {
+                      length:
+                        auditorium.rows.find((r) => r.rowLabel === quickRow)
+                          ?.seatCount ?? 14,
+                    },
+                    (_, i) => i + 1,
+                  ).map((num) => (
+                    <option key={num} value={num}>
+                      #{num.toString().padStart(2, "0")}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={!isQuickSeatAvailable}
+                  onClick={handleQuickJumpToSeat}
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#C81E2B] px-2.5 py-1 text-xs font-medium text-white transition hover:bg-[#D92B38] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 cursor-pointer"
+                >
+                  <Eye className="h-3 w-3" />
+                  <span>{isQuickSeatAvailable ? "View Screen" : "Taken"}</span>
+                </button>
+              </div>
             </div>
 
             {/* Viewport Frame */}
@@ -356,6 +413,7 @@ export function AuditoriumWorkspace({
                       cameraResetNonce={cameraResetNonce}
                       screenPreviewMode={screenPreviewMode}
                       isScreenVideoPlaying={isScreenVideoPlaying}
+                      isGazeLocked={isGazeLocked}
                       accentHex={chain.accentHex}
                       goldHex={chain.goldHex}
                       onHoverSeat={setHoveredSeatId}
@@ -370,7 +428,7 @@ export function AuditoriumWorkspace({
                   selectedSeatIds={selectedSeatIds}
                   hoveredSeatId={hoveredSeatId}
                   onHoverSeat={setHoveredSeatId}
-                  onSelectSeat={toggleSeat}
+                  onSelectSeat={handleSelectFrom2DMap}
                   onPreviewSeatIn3D={
                     webglSupported ? handlePreviewIn3D : undefined
                   }
@@ -425,9 +483,12 @@ export function AuditoriumWorkspace({
                   selectedSeats={selectedSeats}
                   screenPreviewMode={screenPreviewMode}
                   isScreenVideoPlaying={isScreenVideoPlaying}
+                  isGazeLocked={isGazeLocked}
                   onStepSeat={stepSeatPreview}
                   onToggleScreenMode={setScreenPreviewMode}
                   onToggleVideoPlaying={toggleScreenVideoPlaying}
+                  onToggleGazeLocked={toggleGazeLocked}
+                  onBackToSeatMap={() => setViewMode("2d")}
                   onReturnToOverview={returnToOverview}
                 />
               )}
@@ -438,8 +499,10 @@ export function AuditoriumWorkspace({
               <SeatPreviewTelemetryBar
                 activeSeat={activePreviewSeat}
                 selectedSeats={selectedSeats}
+                isGazeLocked={isGazeLocked}
                 onSelectPreviewSeat={focusSeatPreview}
                 onStepSeat={stepSeatPreview}
+                onBackToSeatMap={() => setViewMode("2d")}
                 onReturnToOverview={returnToOverview}
               />
             )}

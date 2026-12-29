@@ -16,6 +16,7 @@ interface CameraRigProps {
   preset: CameraPreset;
   activeSeat: SeatRuntimeState | null;
   resetNonce: number;
+  isGazeLocked?: boolean;
   reducedMotion?: boolean;
 }
 
@@ -68,6 +69,7 @@ export function CameraRig({
   preset,
   activeSeat,
   resetNonce,
+  isGazeLocked = true,
   reducedMotion = false,
 }: CameraRigProps) {
   const invalidate = useThree((s) => s.invalidate);
@@ -90,24 +92,19 @@ export function CameraRig({
       const [ex, ey, ez] = activeSeat.eyePosition;
       const eyeVec = new THREE.Vector3(ex, ey, ez);
 
-      // Frame the full screen height (+ bottom stage/masking margin) without clipping
+      // Aim at the vertical midpoint of the screen with a consistent human-eye
+      // vertical FOV (56°) so front vs. rear rows preserve true physical scale.
       const dz = Math.max(2.0, ez - screenTargetZ);
-      const bottomEdgeY = screenTargetY - config.screenHeight / 2 - 0.55;
-      const topEdgeY = screenTargetY + config.screenHeight / 2 + 0.45;
+      const bottomEdgeY = screenTargetY - config.screenHeight / 2 - 0.35;
+      const topEdgeY = screenTargetY + config.screenHeight / 2 + 0.25;
       const bottomAngle = Math.atan2(bottomEdgeY - ey, dz);
       const topAngle = Math.atan2(topEdgeY - ey, dz);
       const midAngle = (bottomAngle + topAngle) / 2;
       const aimY = ey + Math.tan(midAngle) * dz;
 
-      const vertSpanDeg = ((topAngle - bottomAngle) * 180) / Math.PI;
-      // Ensure comfortable breathing room vertically and horizontally across desktop & mobile
-      const horizSpanRad = (activeSeat.screenFovDeg * Math.PI) / 180;
-      const neededVertForHorizDeg =
-        ((2 * Math.atan(Math.tan(horizSpanRad / 2) / aspect)) * 180) / Math.PI;
-      const computedFov = Math.min(
-        74,
-        Math.max(60, vertSpanDeg + 14, neededVertForHorizDeg + 10),
-      );
+      // Only widen slightly on very narrow portrait viewports so screen edges stay visible
+      const minHorizNeeded = aspect < 1.0 ? 64 : 56;
+      const computedFov = minHorizNeeded;
 
       const screenCenter = new THREE.Vector3(0, aimY, screenTargetZ);
       const dirToScreen = screenCenter.clone().sub(eyeVec).normalize();
@@ -167,6 +164,7 @@ export function CameraRig({
       makeDefault
       enableDamping={!reducedMotion}
       dampingFactor={0.08}
+      enableRotate={!(isSeatView && isGazeLocked)}
       enableZoom={!isSeatView}
       enablePan={!isSeatView}
       rotateSpeed={isSeatView ? 0.35 : 0.7}

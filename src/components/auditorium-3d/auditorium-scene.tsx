@@ -31,6 +31,7 @@ interface AuditoriumSceneProps {
   cameraResetNonce: number;
   screenPreviewMode: ScreenPreviewMode;
   isScreenVideoPlaying: boolean;
+  isGazeLocked: boolean;
   accentHex: string;
   goldHex: string;
   onHoverSeat: (seatId: string | null) => void;
@@ -94,6 +95,7 @@ export default function AuditoriumScene({
   cameraResetNonce,
   screenPreviewMode,
   isScreenVideoPlaying,
+  isGazeLocked,
   accentHex,
   goldHex,
   onHoverSeat,
@@ -234,6 +236,7 @@ export default function AuditoriumScene({
         preset={cameraPreset}
         activeSeat={activePreviewSeat}
         resetNonce={cameraResetNonce}
+        isGazeLocked={isGazeLocked}
         reducedMotion={reducedMotion}
       />
     </Canvas>

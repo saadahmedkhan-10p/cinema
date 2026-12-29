@@ -23,6 +23,7 @@ interface BookingState {
   cameraResetNonce: number;
   screenPreviewMode: ScreenPreviewMode;
   isScreenVideoPlaying: boolean;
+  isGazeLocked: boolean;
   viewMode: AuditoriumRenderMode;
   appliedPromoCode: string | null;
   promoDiscountPercent: number;
@@ -47,6 +48,8 @@ interface BookingState {
   setScreenPreviewMode: (mode: ScreenPreviewMode) => void;
   setScreenVideoPlaying: (playing: boolean) => void;
   toggleScreenVideoPlaying: () => void;
+  setGazeLocked: (locked: boolean) => void;
+  toggleGazeLocked: () => void;
   setViewMode: (mode: AuditoriumRenderMode) => void;
   applyPromoCode: (rawCode: string) => { ok: boolean; message: string };
   clearPromoCode: () => void;
@@ -68,7 +71,8 @@ export const useBookingStore = create<BookingState>((set, get) => ({
   cameraResetNonce: 0,
   screenPreviewMode: "trailer",
   isScreenVideoPlaying: true,
-  viewMode: "3d",
+  isGazeLocked: true,
+  viewMode: "2d",
   appliedPromoCode: null,
   promoDiscountPercent: 0,
   isCheckoutOpen: false,
@@ -145,6 +149,7 @@ export const useBookingStore = create<BookingState>((set, get) => ({
       activePreviewSeatId: seatId,
       cameraPreset: "seat",
       isScreenVideoPlaying: true,
+      isGazeLocked: true,
     });
   },
 
@@ -173,11 +178,13 @@ export const useBookingStore = create<BookingState>((set, get) => ({
   setHoveredSeatId: (seatId) => set({ hoveredSeatId: seatId }),
 
   focusSeatPreview: (seatId) =>
-    set({
+    set((state) => ({
       activePreviewSeatId: seatId,
       cameraPreset: "seat",
       isScreenVideoPlaying: true,
-    }),
+      isGazeLocked: true,
+      cameraResetNonce: state.cameraResetNonce + 1,
+    })),
 
   stepSeatPreview: (direction) => {
     const { selectedSeatIds, activePreviewSeatId } = get();
@@ -225,6 +232,21 @@ export const useBookingStore = create<BookingState>((set, get) => ({
 
   toggleScreenVideoPlaying: () =>
     set((state) => ({ isScreenVideoPlaying: !state.isScreenVideoPlaying })),
+
+  setGazeLocked: (locked) =>
+    set((state) => ({
+      isGazeLocked: locked,
+      cameraResetNonce: locked ? state.cameraResetNonce + 1 : state.cameraResetNonce,
+    })),
+
+  toggleGazeLocked: () =>
+    set((state) => {
+      const next = !state.isGazeLocked;
+      return {
+        isGazeLocked: next,
+        cameraResetNonce: next ? state.cameraResetNonce + 1 : state.cameraResetNonce,
+      };
+    }),
 
   setViewMode: (mode) => set({ viewMode: mode }),
 

@@ -6,7 +6,10 @@ import {
   Compass,
   Eye,
   Grid,
+  Grid2X2,
+  Lock,
   Monitor,
+  Move,
   Pause,
   Play,
   RotateCcw,
@@ -23,9 +26,12 @@ interface SeatPreviewViewportControlsProps {
   selectedSeats: SeatRuntimeState[];
   screenPreviewMode: ScreenPreviewMode;
   isScreenVideoPlaying: boolean;
+  isGazeLocked: boolean;
   onStepSeat: (dir: "prev" | "next") => void;
   onToggleScreenMode: (mode: ScreenPreviewMode) => void;
   onToggleVideoPlaying: () => void;
+  onToggleGazeLocked: () => void;
+  onBackToSeatMap: () => void;
   onReturnToOverview: () => void;
 }
 
@@ -38,9 +44,12 @@ export function SeatPreviewViewportControls({
   selectedSeats,
   screenPreviewMode,
   isScreenVideoPlaying,
+  isGazeLocked,
   onStepSeat,
   onToggleScreenMode,
   onToggleVideoPlaying,
+  onToggleGazeLocked,
+  onBackToSeatMap,
   onReturnToOverview,
 }: SeatPreviewViewportControlsProps) {
   return (
@@ -77,6 +86,34 @@ export function SeatPreviewViewportControls({
               </button>
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={onToggleGazeLocked}
+            aria-pressed={isGazeLocked}
+            title={
+              isGazeLocked
+                ? "Locked to exact calibrated screen perspective (click to glance around)"
+                : "Glancing freely (click to re-center & lock to screen)"
+            }
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-md transition cursor-pointer ${
+              isGazeLocked
+                ? "border-[#D4AF37]/50 bg-[#D4AF37]/20 text-[#F4D984] hover:bg-[#D4AF37]/30"
+                : "border-white/15 bg-black/70 text-zinc-300 hover:text-white"
+            }`}
+          >
+            {isGazeLocked ? (
+              <>
+                <Lock className="h-3 w-3" />
+                <span>Locked View</span>
+              </>
+            ) : (
+              <>
+                <Move className="h-3 w-3" />
+                <span>Re-center</span>
+              </>
+            )}
+          </button>
 
           {screenPreviewMode === "trailer" && (
             <button
@@ -135,11 +172,21 @@ export function SeatPreviewViewportControls({
           <Button
             variant="secondary"
             size="sm"
+            onClick={onBackToSeatMap}
+            className="bg-black/65 border-white/15"
+          >
+            <Grid2X2 className="h-3.5 w-3.5" />
+            <span>Seat Map</span>
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={onReturnToOverview}
             className="bg-black/65 border-white/15"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Return to Overview</span>
+            <span className="hidden sm:inline">3D Overview</span>
             <span className="sm:hidden">Overview</span>
           </Button>
         </motion.div>
@@ -151,8 +198,10 @@ export function SeatPreviewViewportControls({
 interface SeatPreviewTelemetryBarProps {
   activeSeat: SeatRuntimeState | null;
   selectedSeats: SeatRuntimeState[];
+  isGazeLocked: boolean;
   onSelectPreviewSeat: (seatId: string) => void;
   onStepSeat: (dir: "prev" | "next") => void;
+  onBackToSeatMap: () => void;
   onReturnToOverview: () => void;
 }
 
@@ -163,8 +212,10 @@ interface SeatPreviewTelemetryBarProps {
 export function SeatPreviewTelemetryBar({
   activeSeat,
   selectedSeats,
+  isGazeLocked,
   onSelectPreviewSeat,
   onStepSeat,
+  onBackToSeatMap,
   onReturnToOverview,
 }: SeatPreviewTelemetryBarProps) {
   return (
@@ -189,7 +240,9 @@ export function SeatPreviewTelemetryBar({
                   {getCategoryLabel(activeSeat.category)}
                 </Badge>
                 <span className="text-xs text-zinc-400">
-                  Drag gently in viewport to glance left or right from eye level
+                  {isGazeLocked
+                    ? "Calibrated forward gaze locked to seat eye level"
+                    : "Drag gently in viewport to glance left or right from eye level"}
                 </span>
               </div>
 
@@ -296,14 +349,24 @@ export function SeatPreviewTelemetryBar({
                 </div>
               )}
 
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onReturnToOverview}
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Return to Auditorium Overview
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={onBackToSeatMap}
+                >
+                  <Grid2X2 className="h-3.5 w-3.5" />
+                  Back to Seat Map
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onReturnToOverview}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  3D Auditorium Overview
+                </Button>
+              </div>
             </div>
           </div>
         </motion.div>
