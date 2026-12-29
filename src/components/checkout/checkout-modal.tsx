@@ -147,7 +147,7 @@ export function CheckoutModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.22 }}
-            className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-white/15 bg-[#0F0F14] p-6 sm:p-8 shadow-[0_32px_90px_rgba(0,0,0,0.9)]"
+            className="relative max-h-[90svh] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/15 bg-[#0F0F14] p-5 sm:p-8 shadow-[0_32px_90px_rgba(0,0,0,0.9)]"
             onClick={(e) => e.stopPropagation()}
           >
             <button

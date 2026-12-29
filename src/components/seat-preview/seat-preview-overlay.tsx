@@ -61,7 +61,7 @@ export function SeatPreviewViewportControls({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="pointer-events-auto absolute top-3.5 right-3.5 z-20 flex flex-wrap items-center justify-end gap-2"
+          className="pointer-events-auto absolute top-3.5 left-3.5 right-3.5 sm:left-auto z-20 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2"
         >
           {selectedSeats.length > 1 && (
             <div className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-black/65 px-2 py-1 backdrop-blur-md">

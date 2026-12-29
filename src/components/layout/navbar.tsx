@@ -78,7 +78,25 @@ export function Navbar({ chains, onOpenCheckout }: NavbarProps) {
         </nav>
 
         {/* Partner Brand Switcher & Seat Bag */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {chains.length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                const currentIdx = chains.findIndex(
+                  (c) => c.id === activeChain.id,
+                );
+                const nextChain = chains[(currentIdx + 1) % chains.length];
+                setChainId(nextChain.id, nextChain.locations[0]?.id ?? "");
+              }}
+              className="inline-flex lg:hidden items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:border-white/25 transition cursor-pointer"
+              title="Switch white-label cinema brand"
+            >
+              <Building2 className="h-3 w-3 text-[#D4AF37]" />
+              <span className="max-w-[90px] truncate">{activeChain.shortName}</span>
+            </button>
+          )}
+
           <div className="hidden lg:flex items-center rounded-full border border-white/10 bg-white/[0.03] p-0.5">
             {chains.map((chain) => {
               const active = chain.id === activeChain.id;

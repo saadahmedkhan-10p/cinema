@@ -117,7 +117,7 @@ export function ConfirmationModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 14 }}
             transition={{ duration: 0.25 }}
-            className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-white/15 bg-[#0E0E13] shadow-[0_32px_100px_rgba(0,0,0,0.95)]"
+            className="relative max-h-[90svh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#0E0E13] shadow-[0_32px_100px_rgba(0,0,0,0.95)]"
             onClick={(e) => e.stopPropagation()}
           >
             <button

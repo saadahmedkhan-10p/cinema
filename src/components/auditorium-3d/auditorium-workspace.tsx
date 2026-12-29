@@ -437,7 +437,11 @@ export function AuditoriumWorkspace({
 
               {/* Top-left Active Movie & Screening HUD badge inside viewport */}
               {effectiveViewMode === "3d" && (
-                <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 flex flex-wrap items-center gap-2">
+                <div
+                  className={`pointer-events-none absolute top-3.5 left-3.5 z-10 flex-wrap items-center gap-2 ${
+                    cameraPreset === "seat" ? "hidden sm:flex" : "flex"
+                  }`}
+                >
                   <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/12 bg-black/60 px-3 py-1.5 text-xs text-zinc-200 backdrop-blur-md">
                     <span className="h-2 w-2 rounded-full bg-[#C81E2B]" />
                     <span className="font-medium">{activeMovie.title}</span>
