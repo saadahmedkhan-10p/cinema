@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
@@ -37,6 +38,7 @@ export default function RootLayout({
     >
       <body className="min-h-full bg-[#08080B] text-zinc-100 font-sans selection:bg-[#C81E2B]/35 selection:text-white overflow-x-hidden">
         <AppProviders>{children}</AppProviders>
+        <Analytics />
       </body>
     </html>
   );
